@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech News | Student Community Hub</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css">
+  
+  <style>
+    .modal-overlay {
+      display: none; /* Hidden by default */
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      overflow-y: auto;
+      padding: 2rem 0;
+    }
+    .modal-overlay.active {
+      display: flex; /* Shown when active */
+    }
+    .modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 500px;
+      margin: auto; /* Handles vertical centering with overflow */
+    }
+    /* Simple button styles if mock-btn isn't defined */
+    .mock-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .mock-btn-primary {
+      background-color: #0d9488; /* teal-600 */
+      color: white;
+    }
+    .mock-btn-primary:hover {
+      background-color: #0f766e; /* teal-700 */
+    }
+    .mock-btn-secondary {
+      background-color: #e5e7eb; /* gray-200 */
+      color: #374151; /* gray-700 */
+    }
+    .mock-btn-secondary:hover {
+      background-color: #d1d5db; /* gray-300 */
+    }
+    .card {
+      /* Assuming .card isn't defined, add basic styles */
+      background: white;
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border: 1px solid #f3f4f6; /* gray-100 */
+      display: flex;
+      flex-direction: column;
+      height: 100%; /* Make card fill grid cell */
+    }
+    .title {
+        font-size: 1.25rem; /* text-xl */
+        font-weight: 600; /* font-semibold */
+    }
+    /* For the icon container */
+    .icon {
+        width: 3rem; /* w-12 */
+        height: 3rem; /* h-12 */
+        border-radius: 0.5rem; /* rounded-lg */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem; /* mb-4 */
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-teal-50 via-white to-blue-50 text-gray-800 font-[Inter]">
+  
+  <!-- Header (Unaltered as requested) -->
+  <header class="sticky top-0 bg-white/80 backdrop-blur-md shadow-sm z-50">
+    <nav class="container mx-auto flex justify-between items-center px-4 py-4">
+      <a href="index.html" class="flex items-center gap-2 font-extrabold text-2xl text-teal-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Student Hub
+      </a>
+
+      <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <ul id="nav-links" class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <li><a href="index.html" class="nav-link hover:text-teal-600">Home</a></li>
+        <li><a href="study-materials.html" class="nav-link hover:text-teal-600">Study Materials</a></li>
+        <li><a href="qna.html" class="nav-link hover:text-teal-600">Q&A Forum</a></li>
+        <li><a href="tech-news.html" class="nav-link text-teal-600 font-semibold">Tech News</a></li>
+        <li><a href="surveys.html" class="nav-link hover:text-teal-600">Surveys</a></li>
+      </ul>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t bg-white shadow-md">
+      <ul class="flex flex-col items-center py-3 space-y-3 font-medium">
+        <li><a href="index.html" class="hover:text-teal-600">Home</a></li>
+        <li><a href="study-materials.html" class="hover:text-teal-600">Study Materials</a></li>
+        <li><a href="qna.html" class="hover:text-teal-600">Q&A Forum</a></li>
+        <li><a href="tech-news.html" class="hover:text-teal-600">Tech News</a></li>
+        <li><a href="surveys.html" class="hover:text-teal-600">Surveys</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container mx-auto px-6 py-16">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+      <div>
+        <h1 class="text-4xl font-bold text-gray-800">Tech News & Updates</h1>
+        <p class="text-gray-600 mt-2">Stay informed with the latest trends in technology and innovation.</p>
+      </div>
+      <!-- "Contribute" Button Added -->
+      <button onclick="openModal('contributeModal')" class="bg-gradient-to-r from-teal-500 to-blue-600 text-white px-5 py-3 rounded-lg font-semibold shadow-md hover:opacity-90 transition">
+        + Contribute News
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex flex-wrap gap-3 mb-10">
+      <button class="category-btn bg-teal-100 text-teal-700 px-4 py-2 rounded-lg font-semibold text-sm" data-filter="all">All</button>
+      <button class="category-btn bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm hover:bg-gray-200" data-filter="ai">AI</button>
+      <button class="category-btn bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm hover:bg-gray-200" data-filter="web">Web Dev</button>
+      <button class="category-btn bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm hover:bg-gray-200" data-filter="gadgets">Gadgets</button>
+      <button class="category-btn bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm hover:bg-gray-200" data-filter="research">Research</button>
+    </div>
+
+    <!-- News Grid - This will be populated dynamically -->
+    <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- Hard-coded cards are REMOVED -->
+      <p id="loadingMessage" class="col-span-full text-center text-gray-500">Loading news...</p>
+    </div>
+  </main>
+
+  <!-- "Read More" Modal (Dynamic) -->
+  <div id="readMoreModal" class="modal-overlay">
+    <div class="modal-content">
+      <h2 id="modalTitle" class="text-2xl font-bold mb-4">News Title</h2>
+      <p id="modalCategory" class="text-sm font-semibold text-teal-600 mb-2">CATEGORY</p>
+      <p id="modalDescription" class="text-gray-700 mb-4">
+        News description will go here.
+      </p>
+      <a id="modalLink" href="#" target="_blank" class="text-blue-600 hover:underline block mb-6">Read full story...</a>
+      <p class="text-xs text-gray-500">Contributed by: <span id="modalUser"></span></p>
+      <div class="mt-6 flex justify-end">
+          <button type="button" onclick="closeModal('readMoreModal')" class="mock-btn mock-btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- "Contribute News" Modal (New) -->
+  <div id="contributeModal" class="modal-overlay">
+    <div class="modal-content">
+      <h2 class="text-2xl font-bold mb-4">Contribute News</h2>
+      
+      <form id="contributeForm" class="space-y-4" onsubmit="return false;">
+        <div>
+          <label for="newsTitle" class="block text-sm font-medium text-gray-700 mb-1">News Title</label>
+          <input type="text" id="newsTitle" placeholder="What's the headline?" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" required>
+        </div>
+        
+        <div>
+          <label for="newsURL" class="block text-sm font-medium text-gray-700 mb-1">Source URL</label>
+          <input type="url" id="newsURL" placeholder="https://example.com/news-story" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" required>
+        </div>
+        
+        <div>
+          <label for="newsDescription" class="block text-sm font-medium text-gray-700 mb-1">Short Description</label>
+          <textarea id="newsDescription" placeholder="A brief summary..." class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" rows="3" required></textarea>
+        </div>
+
+        <div>
+          <label for="newsCategory" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+          <select id="newsCategory" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" required>
+            <option value="ai">AI</option>
+            <option value="web">Web Dev</option>
+            <option value="gadgets">Gadgets</option>
+            <option value="research">Research</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </form>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" onclick="closeModal('contributeModal')" class="mock-btn mock-btn-secondary">Cancel</button>
+        <button type"button" onclick="submitNews()" class="mock-btn mock-btn-primary">Submit News</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Footer -->
+  <footer class="text-center py-10 text-gray-500 border-t mt-16">
+    <p>&copy; 2025 Student Community Hub. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Firebase SDKs -->
+  <script type="module">
+    // Import the functions you need from the SDKs
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { 
+      getFirestore, 
+      setLogLevel, 
+      collection, 
+      addDoc, 
+      onSnapshot 
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- Global Firebase & Auth Variables ---
+    let db, auth, userId, newsUnsubscribe;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    // --- Firebase Configuration ---
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    const firebaseConfig = {
+      apiKey: "AIzaSyAtA96e9xvFaw4joPRxFuj8rCSogedmujg",
+      authDomain: "student-community-hub.firebaseapp.com",
+      projectId: "student-community-hub",
+      storageBucket: "student-community-hub.firebasestorage.app",
+      messagingSenderId: "691041450739",
+      appId: "1:691041450739:web:97187115b79eb0477c9586",
+      measurementId: "G-TWSWLQSYP3"
+    };
+
+    // --- Initialize Firebase ---
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      setLogLevel('Debug'); // Enable debug logging
+    } catch (e) {
+      console.error("Error initializing Firebase:", e);
+      document.getElementById("loadingMessage").textContent = "Error connecting to database.";
+    }
+
+
+    // --- Authentication ---
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        userId = user.uid;
+        console.log("User signed in:", userId);
+        loadNews(); // Load news after user is confirmed
+      } else {
+        console.log("No user. Signing in anonymously...");
+        try {
+          if (typeof __initial_auth_token !== 'undefined') {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch (error) {
+          console.error("Error signing in:", error);
+          document.getElementById("loadingMessage").textContent = "Error connecting to authentication.";
+        }
+      }
+    });
+
+    // --- Load News from Firestore ---
+    function loadNews() {
+      if (newsUnsubscribe) newsUnsubscribe(); // Detach old listener
+
+      const newsRef = collection(db, `/artifacts/${appId}/public/data/news`);
+      const newsGrid = document.getElementById('newsGrid');
+      
+      newsUnsubscribe = onSnapshot(newsRef, (snapshot) => {
+        newsGrid.innerHTML = ''; // Clear the grid
+        
+        if (snapshot.empty) {
+          newsGrid.innerHTML = '<p class="col-span-full text-center text-gray-500">No news has been shared yet. Be the first!</p>';
+          return;
+        }
+
+        snapshot.forEach((doc) => {
+          renderNewsCard(newsGrid, doc.data());
+        });
+      }, (error) => {
+        console.error("Error loading news: ", error);
+        newsGrid.innerHTML = '<p class="col-span-full text-center text-gray-500">Error loading news.</p>';
+      });
+    }
+
+    // --- Render a Single News Card ---
+    function renderNewsCard(container, news) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.setAttribute('data-category', news.category);
+      
+      // Store data on the element to pass to the modal
+      card.setAttribute('data-title', news.title);
+      card.setAttribute('data-description', news.description);
+      card.setAttribute('data-url', news.url);
+      card.setAttribute('data-user', news.creatorId.substring(0, 6) + '...');
+      card.setAttribute('data-category-display', news.category.toUpperCase());
+
+      // Simple icon map
+      const icons = {
+        ai: { svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17.25h.01M14.25 17.25h.01M9.75 12.75h.01M14.25 12.75h.01M5.25 17.25h.01M18.75 17.25h.01M5.25 12.75h.01M18.75 12.75h.01M5.25 8.25h.01M18.75 8.25h.01M9.75 8.25h.01M14.25 8.25h.01M12 21a9 9 0 110-18 9 9 0 010 18z" />', color: 'bg-teal-100 text-teal-600' },
+        web: { svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75l-5.25 5.25-5.25-5.25m10.5 6l-5.25 5.25-5.25-5.25m10.5 6l-5.25 5.25-5.25-5.25" />', color: 'bg-blue-100 text-blue-600' },
+        gadgets: { svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75A2.25 2.25 0 0015.75 1.5h-2.25M10.5 1.5H13.5M10.5 1.5v1.5m3 0v1.5m-3 0h3m-3 15h3" />', color: 'bg-yellow-100 text-yellow-600' },
+        research: { svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h.008v.008H8.25v-.008z" /> <path stroke-linecap="round" stroke-linejoin="round" d="M10.875 18.75a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0z" />', color: 'bg-purple-100 text-purple-600' },
+        other: { svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m-7.5-6h3.75a3 3 0 013 3v.375c0 .621.504 1.125 1.125 1.125h2.25c.621 0 1.125-.504 1.125-1.125V15a3 3 0 013-3h3.75M3 12h.008v.008H3V12z" />', color: 'bg-gray-100 text-gray-600' }
+      };
+      
+      const icon = icons[news.category] || icons.other;
+
+      card.innerHTML = `
+        <div class="icon ${icon.color}">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            ${icon.svg}
+          </svg>
+        </div>
+        <h3 class="title">${news.title}</h3>
+        <p class="text-gray-600 mt-2 flex-grow">${news.description}</p>
+        <button onclick="window.openReadMoreModal(this.closest('.card'))" class="mt-4 text-teal-600 font-semibold hover:underline text-left">Read More →</button>
+      `;
+      container.appendChild(card);
+    }
+    
+    // --- Expose functions to global window to be callable from HTML onclick ---
+    
+    // Open the dynamic "Read More" modal
+    window.openReadMoreModal = (cardElement) => {
+      document.getElementById('modalTitle').textContent = cardElement.getAttribute('data-title');
+      document.getElementById('modalDescription').textContent = cardElement.getAttribute('data-description');
+      document.getElementById('modalLink').href = cardElement.getAttribute('data-url');
+      document.getElementById('modalUser').textContent = cardElement.getAttribute('data-user');
+      document.getElementById('modalCategory').textContent = cardElement.getAttribute('data-category-display');
+      
+      const linkElement = document.getElementById('modalLink');
+      if (cardElement.getAttribute('data-url')) {
+        linkElement.style.display = 'block';
+      } else {
+        linkElement.style.display = 'none';
+      }
+      
+      window.openModal('readMoreModal');
+    };
+
+    // Submit a new news article
+    window.submitNews = async () => {
+      if (!userId) return alert('You must be signed in to contribute.');
+
+      const title = document.getElementById('newsTitle').value;
+      const url = document.getElementById('newsURL').value;
+      const description = document.getElementById('newsDescription').value;
+      const category = document.getElementById('newsCategory').value;
+
+      if (!title || !url || !description || !category) {
+        alert('Please fill in all fields.');
+        return;
+      }
+
+      const newNewsArticle = {
+        title,
+        url,
+        description,
+        category,
+        creatorId: userId
+      };
+
+      try {
+        const newsRef = collection(db, `/artifacts/${appId}/public/data/news`);
+        await addDoc(newsRef, newNewsArticle);
+        
+        closeModal('contributeModal');
+        document.getElementById('contributeForm').reset();
+        // The onSnapshot listener will automatically update the UI
+
+      } catch (e) {
+        console.error("Error creating news article: ", e);
+        alert("There was an error submitting your news.");
+      }
+    };
+
+    // --- General Modal Functions ---
+    window.openModal = (modalId) => {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add('active');
+      }
+    };
+
+    window.closeModal = (modalId) => {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.remove('active');
+      }
+    };
+    
+    // Close modal if overlay is clicked
+    document.querySelectorAll('.modal-overlay').forEach(modal => {
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                window.closeModal(modal.id);
+            }
+        });
+    });
+
+    // --- Mobile Menu Toggle ---
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+
+    // --- Filter Logic ---
+    document.querySelectorAll('.category-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        const filter = button.getAttribute('data-filter');
+        
+        // Style active button
+        document.querySelectorAll('.category-btn').forEach(btn => {
+          btn.classList.remove('bg-teal-100', 'text-teal-700');
+          btn.classList.add('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
+        });
+        button.classList.add('bg-teal-100', 'text-teal-700');
+        button.classList.remove('bg-gray-100', 'text-gray-700', 'hover:bg-gray-200');
+
+        // Filter cards
+        document.querySelectorAll('#newsGrid .card').forEach(card => {
+          if (filter === 'all' || card.getAttribute('data-category') === filter) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+
+  </script>
+</body>
+</html>

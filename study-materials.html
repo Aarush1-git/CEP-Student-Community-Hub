@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Materials | Student Community Hub</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Modal styles */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      overflow-y: auto;
+      padding: 2rem 0;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 500px;
+      margin: auto;
+    }
+    .card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border: 1px solid #f3f4f6;
+    }
+    .title {
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+    /* Toast popup styling */
+    #toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: linear-gradient(to right, #14b8a6, #2563eb);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.4s ease;
+      z-index: 10000;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Style for voted buttons */
+    .vote-btn.voted-up {
+        background-color: #dcfce7;
+        color: #166534;
+    }
+    .vote-btn.voted-down {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-teal-50 via-white to-blue-50 text-gray-800 font-[Inter]">
+
+  <!-- Header -->
+  <header class="sticky top-0 bg-white/80 backdrop-blur-md shadow-sm z-50">
+    <nav class="container mx-auto flex justify-between items-center px-4 py-4">
+      <a href="index.html" class="flex items-center gap-2 font-extrabold text-2xl text-teal-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Student Hub
+      </a>
+      <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <ul id="nav-links" class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <li><a href="index.html" class="nav-link hover:text-teal-600">Home</a></li>
+        <li><a href="study-materials.html" class="nav-link text-teal-600 font-semibold">Study Materials</a></li>
+        <li><a href="qna.html" class="nav-link hover:text-teal-600">Q&A Forum</a></li>
+        <li><a href="tech-news.html" class="nav-link hover:text-teal-600">Tech News</a></li>
+        <li><a href="surveys.html" class="nav-link hover:text-teal-600">Surveys</a></li>
+      </ul>
+    </nav>
+    <div id="mobile-menu" class="hidden md:hidden border-t bg-white shadow-md">
+      <ul class="flex flex-col items-center py-3 space-y-3 font-medium">
+        <li><a href="index.html" class="hover:text-teal-600">Home</a></li>
+        <li><a href="study-materials.html" class="hover:text-teal-600">Study Materials</a></li>
+        <li><a href="qna.html" class="hover:text-teal-600">Q&A Forum</a></li>
+        <li><a href="tech-news.html" class="hover:text-teal-600">Tech News</a></li>
+        <li><a href="surveys.html" class="hover:text-teal-600">Surveys</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Main Page -->
+  <main class="container mx-auto px-6 py-16">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+      <div>
+        <h1 class="text-4xl font-bold text-gray-800">Study Materials & Notes</h1>
+        <p class="text-gray-600 mt-2">Browse, download, and contribute to a growing library of shared resources.</p>
+      </div>
+      <button id="openUploadBtn" class="bg-gradient-to-r from-teal-500 to-blue-600 text-white px-5 py-3 rounded-lg font-semibold shadow-md hover:opacity-90 transition">
+        + Share Material
+      </button>
+    </div>
+
+    <!-- Search + Filter -->
+    <div class="bg-white p-4 rounded-xl shadow-soft border border-gray-100 mb-10 flex flex-col md:flex-row gap-4 items-center">
+      <div class="relative flex-grow w-full md:w-3/4">
+        <input type="text" id="searchBox" placeholder="Search materials..." class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </div>
+      <div class="w-full md:w-1/4">
+        <select id="semesterFilter" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-teal-500">
+          <option value="all">All Semesters</option>
+          <option value="1">Semester 1</option>
+          <option value="2">Semester 2</option>
+          <option value="3">Semester 3</option>
+          <option value="4">Semester 4</option>
+          <option value="5">Semester 5</option>
+          <option value="6">Semester 6</option>
+          <option value="7">Semester 7</option>
+          <option value="8">Semester 8</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Materials Section -->
+    <div id="materialsSection" class="mt-10">
+      <div id="loadingMessage" class="text-center py-20 text-gray-500 text-lg">
+        Loading materials...
+      </div>
+      <div id="materialsGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-h-[70vh] overflow-y-auto pr-2">
+        <!-- Materials will be dynamically loaded here -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Upload Modal -->
+  <div id="uploadModal" class="modal-overlay">
+    <div class="modal-content relative">
+      <button id="closeUploadBtn" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600">✕</button>
+      <h2 class="text-2xl font-bold mb-2">Share New Material</h2>
+      <p class="text-gray-600 mb-4">Fill in the details and paste a shareable link (from Google Drive, etc.)</p>
+
+      <form id="uploadForm" class="space-y-4">
+        <input type="text" id="materialTitle" placeholder="Title" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-teal-500" required>
+        
+        <textarea id="materialDesc" placeholder="Description" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-teal-500" rows="3" required></textarea>
+        
+        <select id="materialSemester" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-teal-500" required>
+          <option value="">Select Semester</option>
+          <option value="1">Semester 1</option>
+          <option value="2">Semester 2</option>
+          <option value="3">Semester 3</option>
+          <option value="4">Semester 4</option>
+          <option value="5">Semester 5</option>
+          <option value="6">Semester 6</option>
+          <option value="7">Semester 7</option>
+          <option value="8">Semester 8</option>
+        </select>
+
+        <!-- REPLACED FILE INPUT WITH URL INPUT -->
+        <input type="url" id="materialLink" placeholder="Paste shareable link here (https://...)" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-teal-500" required>
+        
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" id="cancelUploadBtn" class="bg-gray-100 text-gray-600 px-4 py-2 rounded-lg hover:bg-gray-200 transition">Cancel</button>
+          <button type="submit" id="submitUploadBtn" class="bg-gradient-to-r from-teal-500 to-blue-600 text-white px-5 py-2 rounded-lg font-semibold shadow hover:opacity-90 transition">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast">✅ Link Shared!</div>
+
+  <footer class="text-center py-10 text-gray-500 border-t">
+    <p>&copy; 2025 Student Community Hub. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Firebase SDKs -->
+  <script type="module">
+    // Import all necessary functions
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { 
+      getFirestore, setLogLevel, collection, addDoc, onSnapshot, doc, updateDoc, arrayUnion, arrayRemove 
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    
+    // NO STORAGE SDK NEEDED
+
+    // --- Global Firebase & Auth Variables ---
+    let db, auth, userId, materialsUnsubscribe;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    // --- Firebase Configuration ---
+    // This __firebase_config is provided by the environment.
+    // For local testing, you MUST replace this with your own config object.
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    const firebaseConfig = {
+      apiKey: "AIzaSyAtA96e9xvFaw4joPRxFuj8rCSogedmujg",
+      authDomain: "student-community-hub.firebaseapp.com",
+      projectId: "student-community-hub",
+      storageBucket: "student-community-hub.firebasestorage.app",
+      messagingSenderId: "691041450739",
+      appId: "1:691041450739:web:97187115b79eb0477c9586",
+      measurementId: "G-TWSWLQSYP3"
+    };
+
+    // --- Initialize Firebase ---
+    try {
+      if (firebaseConfig.apiKey) {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        setLogLevel('Debug');
+      } else {
+        throw new Error("Firebase config is missing.");
+      }
+    } catch (e) {
+      console.error("Error initializing Firebase:", e);
+      document.getElementById("loadingMessage").textContent = "Error connecting to database. Please add your Firebase config.";
+    }
+
+    // --- Global DOM Elements ---
+    const uploadModal = document.getElementById('uploadModal');
+    const openUploadBtn = document.getElementById('openUploadBtn');
+    const closeUploadBtn = document.getElementById('closeUploadBtn');
+    const cancelUploadBtn = document.getElementById('cancelUploadBtn');
+    const uploadForm = document.getElementById('uploadForm');
+    const submitUploadBtn = document.getElementById('submitUploadBtn');
+    const grid = document.getElementById('materialsGrid');
+    const loadingMessage = document.getElementById('loadingMessage');
+    const semesterFilter = document.getElementById('semesterFilter');
+    const searchBox = document.getElementById('searchBox');
+    const toast = document.getElementById('toast');
+
+    // --- Authentication ---
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        userId = user.uid;
+        console.log("User signed in:", userId);
+        loadMaterials(); // Load materials once user is signed in
+      } else {
+        console.log("No user. Signing in anonymously...");
+        try {
+          // Use __initial_auth_token if available (in the platform)
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            // Fallback for local testing
+            await signInAnonymously(auth);
+          }
+        } catch (error) {
+          console.error("Error signing in:", error);
+          loadingMessage.textContent = "Error connecting to authentication.";
+        }
+      }
+    });
+
+    // --- Load Materials from Firestore ---
+    function loadMaterials() {
+      if (!db || !userId) return; // Don't run if Firebase or auth isn't ready
+
+      if (materialsUnsubscribe) materialsUnsubscribe(); // Unsubscribe from old listener
+
+      const materialsRef = collection(db, `/artifacts/${appId}/public/data/materials`);
+      
+      materialsUnsubscribe = onSnapshot(materialsRef, (snapshot) => {
+        grid.innerHTML = ''; 
+        
+        if (snapshot.empty) {
+          loadingMessage.innerHTML = '📂 No materials shared yet.<br><span class="text-gray-400 text-sm">Be the first to contribute!</span>';
+          loadingMessage.style.display = 'block';
+          grid.style.display = 'none';
+        } else {
+          loadingMessage.style.display = 'none';
+          grid.style.display = 'grid'; 
+          snapshot.forEach((doc) => {
+            renderMaterialCard(doc.id, doc.data());
+          });
+          applyFilters(); // Apply filters after rendering
+        }
+      }, (error) => {
+        console.error("Error loading materials: ", error);
+        loadingMessage.textContent = "Error loading materials.";
+      });
+    }
+
+    // --- Render a Single Material Card ---
+    function renderMaterialCard(docId, data) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.id = docId;
+      card.dataset.semester = data.semester;
+      card.dataset.title = data.title.toLowerCase();
+
+      const upvotes = data.upvotes || [];
+      const downvotes = data.downvotes || [];
+      const upvoteCount = upvotes.length;
+      const downvoteCount = downvotes.length;
+      const userUpvoted = userId && upvotes.includes(userId);
+      const userDownvoted = userId && downvotes.includes(userId);
+
+      // Truncate long descriptions
+      const preview = data.description.substring(0, 100) + (data.description.length > 100 ? "..." : "");
+
+      // --- Download button is now a REAL, FUNCTIONAL link ---
+      const downloadButton = `
+        <a href="${data.shareLink}" target="_blank" rel="noopener noreferrer"
+           class="download-btn bg-teal-50 text-teal-700 px-3 py-1.5 rounded-md text-sm font-semibold hover:bg-teal-100">
+          Download
+        </a>
+      `;
+
+      card.innerHTML = `
+        <h3 class="title">${data.title}</h3>
+        <p class="text-gray-600 text-sm mt-1">${preview}</p>
+        <p class="text-sm text-gray-500 mt-2 font-medium">📘 Semester ${data.semester}</p>
+        <div class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
+          <span class="text-gray-500 text-sm">🔗 Shared Link</span>
+          <div class="flex gap-2 items-center">
+            <button class="vote-btn upvote p-1.5 rounded-md hover:bg-gray-100 ${userUpvoted ? 'voted-up' : ''}" data-action="upvote">
+              ⬆️ ${upvoteCount}
+            </button>
+            <button class="vote-btn downvote p-1.5 rounded-md hover:bg-gray-100 ${userDownvoted ? 'voted-down' : ''}" data-action="downvote">
+              ⬇️ ${downvoteCount}
+            </button>
+            ${downloadButton}
+          </div>
+        </div>
+      `;
+      grid.prepend(card); // Prepend to show newest first
+    }
+
+    // --- Modal handling ---
+    function openModal() {
+      if (!userId) return showToast("⚠️ Please wait... connecting.");
+      uploadModal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      uploadModal.classList.remove('active');
+      document.body.style.overflow = 'auto';
+    }
+    openUploadBtn.addEventListener('click', openModal);
+    closeUploadBtn.addEventListener('click', closeModal);
+    cancelUploadBtn.addEventListener('click', closeModal);
+
+    // --- Toast popup ---
+    function showToast(msg = "✅ Link Shared!") {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // --- Upload handler (LINK-ONLY) ---
+    uploadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!userId) return showToast("⚠️ You must be signed in!");
+
+      const title = document.getElementById('materialTitle').value.trim();
+      const desc = document.getElementById('materialDesc').value.trim();
+      const semester = document.getElementById('materialSemester').value;
+      const link = document.getElementById('materialLink').value.trim();
+      
+      if (!title || !desc || !semester || !link) {
+        return showToast('⚠️ Please fill in all fields.');
+      }
+      
+      // Basic check for a valid-looking URL
+      if (!link.startsWith('http://') && !link.startsWith('https://')) {
+          return showToast('⚠️ Please enter a valid link (starting with https://)');
+      }
+
+      submitUploadBtn.disabled = true;
+      submitUploadBtn.textContent = 'Submitting...';
+
+      try {
+        // Save link and metadata to Firestore
+        const newMaterial = {
+          title,
+          description: desc,
+          semester,
+          shareLink: link, // Save the shareable link
+          creatorId: userId,
+          upvotes: [],
+          downvotes: [],
+          createdAt: new Date().toISOString() // Use ISO string for sorting
+        };
+        
+        const materialsRef = collection(db, `/artifacts/${appId}/public/data/materials`);
+        await addDoc(materialsRef, newMaterial);
+
+        // Success
+        uploadForm.reset();
+        closeModal();
+        showToast("✅ Link Shared!");
+
+      } catch (error) {
+        console.error("Upload error:", error);
+        showToast("🔥 Error submitting. Please try again.");
+      } finally {
+        submitUploadBtn.disabled = false;
+        submitUploadBtn.textContent = 'Submit';
+      }
+    });
+
+    // --- Grid Click Handler (for Votes) ---
+    grid.addEventListener('click', async (e) => {
+      // Don't intercept clicks on the download link (which is an <a> tag)
+      if (e.target.closest('a.download-btn')) {
+          return;
+      }
+
+      if (!userId) return showToast("⚠️ Please sign in to vote.");
+
+      const btn = e.target.closest('.vote-btn');
+      if (!btn) return;
+
+      const card = btn.closest('.card');
+      if (!card) return;
+      
+      const docId = card.dataset.id;
+      
+      // Handle Votes
+      if (btn.classList.contains('vote-btn')) {
+        const action = btn.dataset.action;
+        const docRef = doc(db, `/artifacts/${appId}/public/data/materials`, docId);
+        
+        try {
+          if (action === 'upvote') {
+            // Atomically add user to upvotes and remove from downvotes
+            await updateDoc(docRef, {
+              upvotes: arrayUnion(userId),
+              downvotes: arrayRemove(userId)
+            });
+          } else if (action === 'downvote') {
+            // Atomically add user to downvotes and remove from upvotes
+            await updateDoc(docRef, {
+              downvotes: arrayUnion(userId),
+              upvotes: arrayRemove(userId)
+            });
+          }
+        } catch (error) {
+          console.error("Vote error:", error);
+          showToast("🔥 Error saving vote.");
+        }
+      }
+    });
+
+    // --- Filter and Search Logic ---
+    function applyFilters() {
+      const semesterVal = semesterFilter.value;
+      const searchVal = searchBox.value.toLowerCase();
+      
+      let hasVisibleCards = false;
+
+      document.querySelectorAll('#materialsGrid .card').forEach(card => {
+        const matchesSemester = (semesterVal === 'all' || card.dataset.semester === semesterVal);
+        const matchesSearch = (card.dataset.title.includes(searchVal));
+        
+        const isVisible = matchesSemester && matchesSearch;
+        card.classList.toggle('hidden', !isVisible);
+        if (isVisible) hasVisibleCards = true;
+      });
+      
+      // Handle "no results" message
+      const noMatchMsg = document.getElementById('noMatchMessage');
+      if (!hasVisibleCards && loadingMessage.style.display === 'none') {
+        if (!noMatchMsg) {
+          const msg = document.createElement('p');
+          msg.id = 'noMatchMessage';
+          msg.className = 'col-span-full text-center text-gray-500';
+          msg.textContent = 'No materials match your filters.';
+          grid.appendChild(msg);
+        }
+      } else if (noMatchMsg) {
+        noMatchMsg.remove();
+      }
+    }
+
+    semesterFilter.addEventListener('change', applyFilters);
+    searchBox.addEventListener('input', applyFilters);
+
+    // --- Mobile Menu Toggle ---
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q&A Forum | Student Community Hub</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      overflow-y: auto;
+      padding: 2rem 0;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 500px;
+      margin: auto;
+    }
+    .card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border: 1px solid #f3f4f6;
+    }
+    .title {
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+    #toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: linear-gradient(to right, #14b8a6, #2563eb);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.4s ease;
+      z-index: 10000;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Style for active filter button */
+    .filter-btn.active {
+        background-color: #0d9488; /* teal-600 */
+        color: white;
+        font-weight: 600;
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-teal-50 via-white to-blue-50 text-gray-800 font-[Inter]">
+  
+  <header class="sticky top-0 bg-white/80 backdrop-blur-md shadow-sm z-50">
+    <nav class="container mx-auto flex justify-between items-center px-4 py-4">
+      <a href="index.html" class="flex items-center gap-2 font-extrabold text-2xl text-teal-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Student Hub
+      </a>
+      <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <ul id="nav-links" class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <li><a href="index.html" class="nav-link hover:text-teal-600">Home</a></li>
+        <li><a href="study-materials.html" class="nav-link hover:text-teal-600">Study Materials</a></li>
+        <li><a href="qna.html" class="nav-link text-teal-600 font-semibold">Q&A Forum</a></li>
+        <li><a href="tech-news.html" class="nav-link hover:text-teal-600">Tech News</a></li>
+        <li><a href="surveys.html" class="nav-link hover:text-teal-600">Surveys</a></li>
+      </ul>
+    </nav>
+    <div id="mobile-menu" class="hidden md:hidden border-t bg-white shadow-md">
+      <ul class="flex flex-col items-center py-3 space-y-3 font-medium">
+        <li><a href="index.html" class="hover:text-teal-600">Home</a></li>
+        <li><a href="study-materials.html" class="hover:text-teal-600">Study Materials</a></li>
+        <li><a href="qna.html" class="hover:text-teal-600">Q&A Forum</a></li>
+        <li><a href="tech-news.html" class="hover:text-teal-600">Tech News</a></li>
+        <li><a href="surveys.html" class="hover:text-teal-600">Surveys</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-6 py-16">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+      <div>
+        <h1 class="text-4xl font-bold text-gray-800">Q&A Forum</h1>
+        <p class="text-gray-600 mt-2">Ask, answer, and collaborate with your peers in real time.</p>
+      </div>
+      <button onclick="openModal('askModal')" class="bg-gradient-to-r from-teal-500 to-blue-600 text-white px-5 py-3 rounded-lg font-semibold shadow-md hover:opacity-90 transition">
+        + Ask Question
+      </button>
+    </div>
+
+    <div class="bg-white p-4 rounded-xl shadow-soft border border-gray-100 mb-10 flex flex-col md:flex-row gap-4">
+      <div class="relative flex-grow">
+        <input type="text" id="searchInput" placeholder="Search questions..." class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </div>
+      <div id="filter-buttons" class="flex flex-wrap gap-2">
+        <button id="filterAll" class="filter-btn active px-4 py-2 rounded-lg text-sm transition">All</button>
+        <button id="filterUnsolved" class="filter-btn bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200 transition">Unsolved</button>
+        <button id="filterSolved" class="filter-btn bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200 transition">Solved</button>
+      </div>
+    </div>
+
+    <div id="loadingMessage" class="text-center py-20 text-gray-500 text-lg">
+      Loading questions...
+    </div>
+    <div id="questionsList" class="space-y-6">
+      </div>
+  </main>
+
+  <div id="askModal" class="modal-overlay">
+    <div class="modal-content">
+      <h2 class="text-2xl font-bold mb-4">Ask a New Question</h2>
+      
+      <form id="askQuestionForm" class="space-y-4">
+        <div>
+          <label for="questionTitle" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+          <input type="text" id="questionTitle" placeholder="Title of your problem" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" required>
+        </div>
+        
+        <div>
+          <label for="questionDescription" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <textarea id="questionDescription" placeholder="Describe your problem in detail..." class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" rows="5" required></textarea>
+        </div>
+
+        <div>
+          <label for="questionLink" class="block text-sm font-medium text-gray-700 mb-1">Attach Link (Optional)</label>
+          <input type="url" id="questionLink" placeholder="Paste a shareable link (https://...)" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+        </div>
+      </form>
+      
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" onclick="closeModal('askModal')" class="bg-gray-100 text-gray-600 px-4 py-2 rounded-lg hover:bg-gray-200 transition">Cancel</button>
+        <button type="submit" id="postQuestionBtn" form="askQuestionForm" class="bg-gradient-to-r from-teal-500 to-blue-600 text-white px-5 py-2 rounded-lg font-semibold shadow hover:opacity-90 transition">Post Question</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="discussionModal" class="modal-overlay">
+    <div class="modal-content !max-w-3xl"> <div id="questionDetailContainer" class="border-b pb-4 mb-4">
+        <h2 id="discussionTitle" class="text-3xl font-bold text-gray-800">Loading...</h2>
+        <p id="discussionDescription" class="text-gray-600 mt-4 text-base"></p>
+        <div id="discussionMeta" class="text-sm text-gray-500 mt-4 pt-4 flex justify-between items-center">
+          </div>
+      </div>
+
+      <div class="max-h-64 overflow-y-auto pr-2">
+        <h3 class="text-xl font-semibold mb-4">Discussion</h3>
+        <div id="answersContainer" class="space-y-4">
+          <p id="noAnswersMessage" class="text-gray-500">No answers yet. Be the first!</p>
+        </div>
+      </div>
+
+      <form id="discussionAnswerForm" class="mt-6 border-t pt-6">
+        <h3 class="text-xl font-semibold mb-4">Your Answer</h3>
+        <textarea id="discussionAnswerText" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" rows="4" placeholder="Write your detailed answer..." required></textarea>
+        <button type="submit" id="postDiscussionAnswerBtn" class="mt-4 bg-gradient-to-r from-teal-500 to-blue-600 text-white px-5 py-3 rounded-lg font-semibold shadow-md hover:opacity-90 transition">
+          Post Answer
+        </button>
+      </form>
+
+      <div class="mt-6 flex justify-end">
+        <button type="button" onclick="closeModal('discussionModal')" class="bg-gray-100 text-gray-600 px-4 py-2 rounded-lg hover:bg-gray-200 transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">✅ Action complete!</div>
+
+  <footer class="text-center py-10 text-gray-500 border-t mt-16">
+    <p>&copy; 2025 Student Community Hub. All Rights Reserved.</p>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { 
+      getFirestore, setLogLevel, collection, addDoc, onSnapshot, doc, 
+      updateDoc, 
+      // *** NEW: Added getDoc, query, and orderBy ***
+      getDoc, 
+      query, 
+      orderBy 
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- Global Firebase & Auth Variables ---
+    // *** NEW: Added answersUnsubscribe and currentQuestionId ***
+    let db, auth, userId, questionsUnsubscribe, answersUnsubscribe;
+    let currentQuestionId = null; // Tracks the currently open question
+    let currentFilter = 'all'; 
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    // --- Firebase Configuration ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyAtA96e9xvFaw4joPRxFuj8rCSogedmujg",
+      authDomain: "student-community-hub.firebaseapp.com",
+      projectId: "student-community-hub",
+      storageBucket: "student-community-hub.firebasestorage.app",
+      messagingSenderId: "691041450739",
+      appId: "1:691041450739:web:97187115b79eb0477c9586",
+      measurementId: "G-TWSWLQSYP3"
+    };
+
+    // --- Initialize Firebase ---
+    try {
+      if (firebaseConfig.apiKey) {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        setLogLevel('Debug');
+      } else {
+        throw new Error("Firebase config is missing.");
+      }
+    } catch (e) {
+      console.error("Error initializing Firebase:", e);
+      document.getElementById("loadingMessage").textContent = "Error connecting to database. Please add your Firebase config.";
+    }
+
+    // --- Global DOM Elements ---
+    const askModal = document.getElementById('askModal');
+    const askQuestionForm = document.getElementById('askQuestionForm');
+    const postQuestionBtn = document.getElementById('postQuestionBtn');
+    const questionsList = document.getElementById('questionsList');
+    const loadingMessage = document.getElementById('loadingMessage');
+    const searchInput = document.getElementById('searchInput');
+    const toast = document.getElementById('toast');
+    const filterButtonsContainer = document.getElementById('filter-buttons');
+
+    // *** NEW: DOM Elements for Discussion Modal ***
+    const discussionAnswerForm = document.getElementById('discussionAnswerForm');
+    const postDiscussionAnswerBtn = document.getElementById('postDiscussionAnswerBtn');
+    const discussionAnswerText = document.getElementById('discussionAnswerText');
+
+    // --- Authentication ---
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        userId = user.uid;
+        console.log("User signed in:", userId);
+        loadQuestions(); // Load questions once user is signed in
+      } else {
+        console.log("No user. Signing in anonymously...");
+        try {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch (error) {
+          console.error("Error signing in:", error);
+          loadingMessage.textContent = "Error connecting to authentication.";
+        }
+      }
+    });
+
+    // --- Load Questions from Firestore ---
+    function loadQuestions() {
+      if (questionsUnsubscribe) questionsUnsubscribe();
+
+      const questionsRef = collection(db, `/artifacts/${appId}/public/data/questions`);
+      
+      questionsUnsubscribe = onSnapshot(questionsRef, (snapshot) => {
+        questionsList.innerHTML = '';
+        
+        if (snapshot.empty) {
+          loadingMessage.innerHTML = '📂 No questions asked yet.<br><span class="text-gray-400 text-sm">Be the first to ask!</span>';
+          loadingMessage.style.display = 'block';
+        } else {
+          loadingMessage.style.display = 'none';
+          snapshot.forEach((doc) => {
+            renderQuestionCard(doc.id, doc.data());
+          });
+          applyFilters(); // Apply filters after rendering
+        }
+      }, (error) => {
+        console.error("Error loading questions: ", error);
+        loadingMessage.textContent = "Error loading questions.";
+      });
+    }
+
+    // --- Render a Single Question Card ---
+    function renderQuestionCard(docId, data) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.id = docId;
+      card.dataset.title = data.title.toLowerCase();
+      card.dataset.isSolved = data.isSolved; 
+      card.dataset.description = data.description.toLowerCase();
+
+      const statusBadge = data.isSolved 
+        ? `<span class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full font-semibold">Solved</span>`
+        : `<span class="text-xs bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full font-semibold">Open</span>`;
+
+      const markSolvedButton = (data.creatorId === userId && !data.isSolved)
+        ? `<button class="text-sm text-green-600 font-semibold hover:underline" data-action="mark-solved">Mark as Solved</button>`
+        : '';
+
+      const linkButton = data.link
+        ? `<a href="${data.link}" target="_blank" rel="noopener noreferrer" class="text-sm text-blue-600 font-semibold hover:underline">View Attachment</a>`
+        : '';
+
+      const formattedDate = data.createdAt ? new Date(data.createdAt).toLocaleDateString() : 'Just now';
+
+      card.innerHTML = `
+        <h3 class="title text-xl font-semibold text-gray-800 flex justify-between items-center">
+          ${data.title}
+          ${statusBadge}
+        </h3>
+        <p class="text-gray-600 mt-2">${data.description}</p>
+        <div class="mt-4 flex justify-between items-center text-sm text-gray-500">
+          <div>👤 <strong>${data.creatorName || 'Student'}</strong> • 📅 ${formattedDate}</div>
+          <div class="flex gap-4 items-center">
+            ${linkButton}
+            ${markSolvedButton}
+            <button class="text-teal-600 font-semibold hover:underline" data-action="view">View Discussion →</button>
+          </div>
+        </div>
+      `;
+      questionsList.appendChild(card);
+    }
+
+    // --- Post New Question ---
+    askQuestionForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!userId) return showToast("⚠️ You must be signed in!");
+
+      const title = document.getElementById('questionTitle').value.trim();
+      const desc = document.getElementById('questionDescription').value.trim();
+      const link = document.getElementById('questionLink').value.trim();
+      
+      if (!title || !desc) {
+        return showToast('⚠️ Please fill in title and description.');
+      }
+      
+      if (link && !link.startsWith('http://') && !link.startsWith('https://')) {
+          return showToast('⚠️ Please enter a valid link (starting with https://)');
+      }
+
+      postQuestionBtn.disabled = true;
+      postQuestionBtn.textContent = 'Posting...';
+
+      try {
+        const newQuestion = {
+          title,
+          description: desc,
+          link: link, 
+          isSolved: false, 
+          creatorId: userId,
+          creatorName: auth.currentUser ? auth.currentUser.displayName : 'Anonymous',
+          createdAt: new Date().toISOString()
+        };
+        
+        const questionsRef = collection(db, `/artifacts/${appId}/public/data/questions`);
+        await addDoc(questionsRef, newQuestion);
+
+        askQuestionForm.reset();
+        closeModal('askModal');
+        showToast("✅ Question Posted!");
+
+      } catch (error) {
+        console.error("Post error:", error);
+        showToast("🔥 Error posting. Please try again.");
+      } finally {
+        postQuestionBtn.disabled = false;
+        postQuestionBtn.textContent = 'Post Question';
+      }
+    });
+
+    // --- *** NEW: Discussion Modal Functions *** ---
+
+    // 1. Open Modal and load data
+    // 1. Open Modal and load data
+    async function openDiscussionModal(docId) {
+      currentQuestionId = docId; // Set global ID
+      
+      // Load question details (this function will set the 'Loading...' text)
+      loadQuestionDetails(docId);
+      
+      // Load (and listen for) answers
+      loadAnswers(docId);
+      
+      // Open the modal
+      openModal('discussionModal');
+    }
+
+    // 2. Load the main question's details
+    // 2. Load the main question's details
+    async function loadQuestionDetails(docId) {
+      // Set modal to loading state
+      document.getElementById('discussionTitle').textContent = 'Loading...';
+      document.getElementById('discussionDescription').textContent = '';
+      document.getElementById('discussionMeta').innerHTML = '';
+      
+      const qRef = doc(db, `/artifacts/${appId}/public/data/questions`, docId);
+      const qSnap = await getDoc(qRef);
+
+      if (qSnap.exists()) {
+        const data = qSnap.data();
+        document.getElementById('discussionTitle').textContent = data.title;
+        document.getElementById('discussionDescription').textContent = data.description;
+        
+        const formattedDate = data.createdAt ? new Date(data.createdAt).toLocaleDateString() : 'Unknown date';
+        const statusBadge = data.isSolved 
+          ? `<span class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full font-semibold">Solved</span>`
+          : `<span class="text-xs bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full font-semibold">Open</span>`;
+        
+        const linkButton = data.link
+          ? `<a href="${data.link}" target="_blank" rel="noopener noreferrer" class="text-sm text-blue-600 font-semibold hover:underline">View Attachment</a>`
+          : '';
+        
+        document.getElementById('discussionMeta').innerHTML = `
+          <span>👤 <strong>${data.creatorName || 'Student'}</strong> • 📅 ${formattedDate}</span>
+          <div class="flex gap-4 items-center">
+            ${linkButton}
+            ${statusBadge}
+          </div>
+        `;
+      } else {
+        document.getElementById('discussionTitle').textContent = "Error: Question not found.";
+      }
+    }
+
+    // 3. Load answers subcollection
+    function loadAnswers(docId) {
+      if (answersUnsubscribe) answersUnsubscribe(); // Detach old listener
+
+      const answersRef = collection(db, `/artifacts/${appId}/public/data/questions/${docId}/answers`);
+      const q = query(answersRef, orderBy('createdAt', 'asc')); // Show oldest first
+      
+      answersUnsubscribe = onSnapshot(q, (snapshot) => {
+        const container = document.getElementById('answersContainer');
+        const noAnswersMsg = document.getElementById('noAnswersMessage');
+        
+        container.innerHTML = ''; // Clear old answers
+        
+        if (snapshot.empty) {
+          container.appendChild(noAnswersMsg); // Put the 'no answers' message back
+          noAnswersMsg.style.display = 'block';
+        } else {
+          noAnswersMsg.style.display = 'none';
+          snapshot.forEach((doc) => {
+            renderAnswerCard(container, doc.id, doc.data());
+          });
+        }
+      });
+    }
+
+    // 4. Render a single answer card
+    // 4. Render a single answer card (More Robust Version)
+    function renderAnswerCard(container, docId, data) {
+      const card = document.createElement('div');
+      // Using 'card' style but with less padding
+      card.className = 'bg-gray-50 p-4 rounded-lg border'; 
+      
+      // This new logic safely handles all date types
+      let formattedDate = 'Just now';
+      try {
+        if (data.createdAt?.toDate) {
+          // This handles new answers saved as Timestamps
+          formattedDate = data.createdAt.toDate().toLocaleString();
+        } else if (data.createdAt) {
+          // This handles older data saved as strings
+          formattedDate = new Date(data.createdAt).toLocaleString();
+        }
+      } catch (e) {
+        console.warn("Could not parse date:", data.createdAt);
+      }
+      
+      card.innerHTML = `
+        <p class="text-gray-700" style="white-space: pre-wrap;">${data.text}</p>
+        <div class="mt-3 pt-3 border-t border-gray-100 flex justify-between items-center text-sm text-gray-500">
+          <span>👤 <strong>${data.creatorName || 'Student'}</strong></span>
+        </div>
+      `;
+      container.appendChild(card);
+    }
+    // 5. Submit new answer
+    discussionAnswerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!userId || !currentQuestionId) return showToast("⚠️ Error: No user or question ID.");
+
+      const text = discussionAnswerText.value.trim();
+      if (!text) return;
+
+      postDiscussionAnswerBtn.disabled = true;
+      postDiscussionAnswerBtn.textContent = 'Posting...';
+
+      try {
+        const answersRef = collection(db, `/artifacts/${appId}/public/data/questions/${currentQuestionId}/answers`);
+        
+        await addDoc(answersRef, {
+          text: text,
+          creatorId: userId,
+          creatorName: auth.currentUser ? auth.currentUser.displayName : 'Anonymous',
+          createdAt: new Date() // Use a local timestamp
+        });
+        
+        discussionAnswerText.value = ''; // Clear the form
+        showToast("✅ Answer Posted!");
+
+      } catch (err) {
+        console.error("Error posting answer:", err);
+        showToast("🔥 Error posting answer.");
+      } finally {
+        postDiscussionAnswerBtn.disabled = false;
+        postDiscussionAnswerBtn.textContent = 'Post Answer';
+      }
+    });
+
+
+    // --- Grid Click Handler (for Mark Solved / View) ---
+    questionsList.addEventListener('click', async (e) => {
+      const btn = e.target;
+      const action = btn.dataset.action;
+      
+      if (!action) return; // Not a button we care about
+
+      const card = btn.closest('.card');
+      const docId = card.dataset.id;
+      
+      if (action === 'mark-solved') {
+        const docRef = doc(db, `/artifacts/${appId}/public/data/questions`, docId);
+        try {
+          await updateDoc(docRef, { isSolved: true });
+          showToast("✅ Question marked as solved!");
+        } catch (error) {
+          console.error("Error marking as solved:", error);
+          showToast("🔥 Error updating question.");
+        }
+      } else if (action === 'view') {
+        // *** MODIFIED: Open modal instead of alert ***
+        openDiscussionModal(docId);
+      }
+    });
+
+    // --- Filter Button Logic ---
+    filterButtonsContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+
+        // Update active button style
+        filterButtonsContainer.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('active', 'bg-teal-600', 'text-white');
+            b.classList.add('bg-gray-100', 'text-gray-700');
+        });
+        btn.classList.add('active', 'bg-teal-600', 'text-white');
+        btn.classList.remove('bg-gray-100', 'text-gray-700');
+
+        // Set filter
+        if (btn.id === 'filterAll') currentFilter = 'all';
+        if (btn.id === 'filterUnsolved') currentFilter = 'unsolved';
+        if (btn.id === 'filterSolved') currentFilter = 'solved';
+
+        applyFilters();
+    });
+
+    // --- Search & Filter Logic ---
+    searchInput.addEventListener('input', applyFilters);
+
+    function applyFilters() {
+      const searchTerm = searchInput.value.toLowerCase();
+      
+      document.querySelectorAll('#questionsList .card').forEach(card => {
+        const title = card.dataset.title;
+        const desc = card.dataset.description;
+        const isSolved = card.dataset.isSolved === 'true'; // Convert string to boolean
+        
+        const matchesSearch = title.includes(searchTerm) || desc.includes(searchTerm);
+        
+        let matchesFilter = false;
+        if (currentFilter === 'all') {
+          matchesFilter = true;
+        } else if (currentFilter === 'solved') {
+          matchesFilter = isSolved;
+        } else if (currentFilter === 'unsolved') {
+          matchesFilter = !isSolved;
+        }
+        
+        card.style.display = (matchesSearch && matchesFilter) ? 'block' : 'none';
+      });
+    }
+
+    // --- Modal Functions ---
+    window.openModal = function(modalId) {
+      if (!userId) return showToast("⚠️ Please wait... connecting.");
+      const modal = document.getElementById(modalId);
+      if (modal) modal.classList.add('active');
+    }
+
+    // *** MODIFIED: Close modal and detach listener ***
+    window.closeModal = function(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) modal.classList.remove('active');
+
+      // Detach answer listener when closing discussion modal
+      if (modalId === 'discussionModal' && answersUnsubscribe) {
+        console.log("Detaching answers listener.");
+        answersUnsubscribe();
+        answersUnsubscribe = null;
+        currentQuestionId = null;
+      }
+    }
+    
+    document.querySelectorAll('.modal-overlay').forEach(modal => {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal(modal.id);
+        });
+    });
+
+    // --- Toast popup ---
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // --- Mobile Menu Toggle ---
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+
+  </script>
+</body>
+</html>

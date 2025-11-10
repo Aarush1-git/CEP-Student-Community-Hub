@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Surveys | Student Community Hub</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .modal-overlay {
+      display: none;
+      /* Hidden by default */
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      overflow-y: auto;
+      padding: 2rem 0;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      /* Shown when active */
+    }
+
+    .modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 500px;
+      margin: auto;
+      /* Handles vertical centering with overflow */
+    }
+
+    /* Simple button styles if mock-btn isn't defined */
+    .mock-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .mock-btn-primary {
+      background-color: #0d9488;
+      /* teal-600 */
+      color: white;
+    }
+
+    .mock-btn-primary:hover {
+      background-color: #0f766e;
+      /* teal-700 */
+    }
+
+    .mock-btn-secondary {
+      background-color: #e5e7eb;
+      /* gray-200 */
+      color: #374151;
+      /* gray-700 */
+    }
+
+    .mock-btn-secondary:hover {
+      background-color: #d1d5db;
+    }
+
+    .card {
+      /* Assuming .card isn't defined, add basic styles */
+      background: white;
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid #f3f4f6;
+      /* gray-100 */
+      /* --- ADDED --- */
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      /* Make card fill grid cell */
+    }
+
+    .title {
+      font-size: 1.25rem;
+      /* text-xl */
+      font-weight: 600;
+      /* font-semibold */
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-teal-50 via-white to-blue-50 text-gray-800 font-[Inter]">
+
+  <!-- Header (Unaltered as requested) -->
+  <header class="sticky top-0 bg-white/80 backdrop-blur-md shadow-sm z-50">
+    <nav class="container mx-auto flex justify-between items-center px-4 py-4">
+      <a href="index.html" class="flex items-center gap-2 font-extrabold text-2xl text-teal-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Student Hub
+      </a>
+
+      <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+          stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <ul id="nav-links" class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <li><a href="index.html" class="nav-link hover:text-teal-600">Home</a></li>
+        <li><a href="study-materials.html" class="nav-link hover:text-teal-600">Study Materials</a></li>
+        <li><a href="qna.html" class="nav-link hover:text-teal-600">Q&A Forum</a></li>
+        <li><a href="tech-news.html" class="nav-link hover:text-teal-600">Tech News</a></li>
+        <li><a href="surveys.html" class="nav-link text-teal-600 font-semibold">Surveys</a></li>
+      </ul>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t bg-white shadow-md">
+      <ul class="flex flex-col items-center py-3 space-y-3 font-medium">
+        <li><a href="index.html" class="hover:text-teal-600">Home</a></li>
+        <li><a href="study-materials.html" class="hover:text-teal-600">Study Materials</a></li>
+        <li><a href="qna.html" class="hover:text-teal-600">Q&A Forum</a></li>
+        <li><a href="tech-news.html" class="hover:text-teal-600">Tech News</a></li>
+        <li><a href="surveys.html" class="hover:text-teal-600">Surveys</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container mx-auto px-6 py-16">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+      <div>
+        <h1 class="text-4xl font-bold text-gray-800">Community Surveys</h1>
+        <p class="text-gray-600 mt-2">Create or participate in surveys to share insights with fellow students.</p>
+      </div>
+      <button onclick="openModal('createSurveyModal')"
+        class="bg-gradient-to-r from-teal-500 to-blue-600 text-white px-5 py-3 rounded-lg font-semibold shadow-md hover:opacity-90 transition">
+        + Create Survey
+      </button>
+    </div>
+
+    <!-- Survey Cards -->
+    <div id="surveyList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- 
+        Data attributes are added to store survey info on the card.
+        This is how the "Participate" modal knows what options to show.
+        data-options must be a valid JSON array string.
+      -->
+
+      <!-- Hard-coded cards REMOVED -->
+      <p id="loadingMessage" class="col-span-full text-center text-gray-500">
+        (Survey cards will be loaded here dynamically from the backend...)
+      </p>
+
+    </div>
+  </main>
+
+  <!-- Create Survey Modal (Updated) -->
+  <div id="createSurveyModal" class="modal-overlay">
+    <div class="modal-content">
+      <h2 class="text-2xl font-bold mb-4">Create New Survey</h2>
+
+      <form id="createSurveyForm" class="space-y-4" onsubmit="return false;">
+        <div>
+          <label for="surveyTitle" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+          <input type="text" id="surveyTitle" placeholder="Survey Title"
+            class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+            required>
+        </div>
+
+        <div>
+          <label for="surveyDescription" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <textarea id="surveyDescription" placeholder="Describe the purpose..."
+            class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+            rows="3"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Options</label>
+          <div id="surveyOptionsContainer" class="space-y-2">
+            <!-- Options will be added here dynamically -->
+            <input type="text" placeholder="Option 1"
+              class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 survey-option"
+              required>
+            <input type="text" placeholder="Option 2"
+              class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 survey-option"
+              required>
+          </div>
+          <button type="button" onclick="addSurveyOption()"
+            class="mt-2 text-sm text-teal-600 font-semibold hover:underline">+ Add Option</button>
+        </div>
+      </form>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" onclick="closeModal('createSurveyModal')"
+          class="mock-btn mock-btn-secondary">Cancel</button>
+        <!-- This button now triggers the createSurvey function -->
+        <button type"button" onclick="createSurvey()" class="mock-btn mock-btn-primary">Create Survey</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Participate Modal (Updated) -->
+  <div id="participateModal" class="modal-overlay">
+    <div class="modal-content">
+      <h2 id="participateTitle" class="text-2xl font-bold mb-4">Participate in Survey</h2>
+      <p class="text-gray-600 mb-4">Select your choice below.</p>
+
+      <!-- Options will be dynamically inserted here -->
+      <div id="voteOptionsContainer" class="space-y-3">
+        <!-- Example: 
+        <label class="block p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
+          <input type="radio" name="vote" value="Option 1" class="accent-teal-600 mr-2"> Option 1
+        </label>
+        -->
+      </div>
+
+      <!-- Hidden field to store which survey is being voted on -->
+      <input type="hidden" id="currentSurveyId" value="">
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" onclick="closeModal('participateModal')"
+          class="mock-btn mock-btn-secondary">Cancel</button>
+        <button type="button" onclick="submitVote()" class="mock-btn mock-btn-primary">Submit Vote</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center py-10 text-gray-500 border-t mt-16">
+    <p>&copy; 2025 Student Community Hub. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Firebase SDKs -->
+  <script type="module">
+    // Import the functions you need from the SDKs
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      setLogLevel,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      onSnapshot,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- Global Firebase & Auth Variables ---
+    let db, auth, userId, surveyUnsubscribe;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    // --- Firebase Configuration ---
+    // This __firebase_config is provided by the environment
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    const firebaseConfig = {
+  apiKey: "AIzaSyAtA96e9xvFaw4joPRxFuj8rCSogedmujg",
+  authDomain: "student-community-hub.firebaseapp.com",
+  projectId: "student-community-hub",
+  storageBucket: "student-community-hub.firebasestorage.app",
+  messagingSenderId: "691041450739",
+  appId: "1:691041450739:web:97187115b79eb0477c9586",
+  measurementId: "G-TWSWLQSYP3"
+};
+    // --- Initialize Firebase ---
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      setLogLevel('Debug'); // Enable debug logging for Firestore
+    } catch (e) {
+      console.error("Error initializing Firebase:", e);
+      document.getElementById("loadingMessage").textContent = "Error connecting to database.";
+    }
+
+
+    // --- Authentication ---
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        // User is signed in.
+        userId = user.uid;
+        console.log("User signed in anonymously:", userId);
+        // Start listening for surveys *after* we have a userId
+        loadSurveys();
+      } else {
+        // User is signed out. Sign them in anonymously.
+        console.log("No user. Signing in anonymously...");
+        try {
+          // Check for a custom token, otherwise sign in anonymously
+          if (typeof __initial_auth_token !== 'undefined') {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch (error) {
+          console.error("Error signing in:", error);
+          document.getElementById("loadingMessage").textContent = "Error connecting to authentication.";
+        }
+      }
+    });
+
+    // --- Load Surveys from Firestore ---
+    function loadSurveys() {
+      if (surveyUnsubscribe) {
+        surveyUnsubscribe(); // Detach old listener
+      }
+
+      const surveysRef = collection(db, `/artifacts/${appId}/public/data/surveys`);
+      const surveyList = document.getElementById('surveyList');
+      const loadingMessage = document.getElementById('loadingMessage');
+
+      surveyUnsubscribe = onSnapshot(surveysRef, (snapshot) => {
+        surveyList.innerHTML = ''; // Clear the list
+
+        if (snapshot.empty) {
+          surveyList.innerHTML = '<p class="col-span-full text-center text-gray-500">No surveys have been created yet. Be the first!</p>';
+          return;
+        }
+
+        snapshot.forEach((doc) => {
+          renderSurveyCard(surveyList, doc.id, doc.data());
+        });
+      }, (error) => {
+        console.error("Error loading surveys: ", error);
+        loadingMessage.textContent = "Error loading surveys.";
+      });
+    }
+
+    // --- Render a Single Survey Card ---
+    // --- Render a Single Survey Card (Updated with Results) ---
+    function renderSurveyCard(container, surveyId, survey) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      
+      // Check if user has voted
+      let userHasVoted = false;
+      let userVote = null;
+      if (survey.votes && userId) {
+        for (const option in survey.votes) {
+          if (survey.votes[option].includes(userId)) {
+            userHasVoted = true;
+            userVote = option;
+            break;
+          }
+        }
+      }
+
+      let buttonHtml = '';
+      let resultsHtml = ''; // <-- NEW: Variable to hold results HTML
+
+      if (userHasVoted) {
+        // --- THIS BLOCK IS NEW / UPDATED ---
+
+        // 1. Create the "Voted" text for the footer
+        buttonHtml = `<span class="font-semibold text-teal-800">Voted: ${userVote} ✔</span>`;
+
+        // 2. Calculate total votes
+        let totalVotes = 0;
+        if (survey.votes) {
+          Object.values(survey.votes).forEach(arr => { 
+            totalVotes += arr ? arr.length : 0; 
+          });
+        }
+        
+        // 3. Build the results HTML (progress bars)
+        resultsHtml = '<div class="mt-4 pt-4 border-t border-gray-200 space-y-3">';
+        
+        survey.options.forEach(option => {
+          const count = (survey.votes && survey.votes[option]) ? survey.votes[option].length : 0;
+          const percentage = (totalVotes > 0) ? (count / totalVotes) * 100 : 0;
+
+          resultsHtml += `
+            <div class="text-sm">
+              <div class="flex justify-between mb-1">
+                <span class="font-medium text-gray-700">${option}</span>
+                <span class="text-gray-500">${count} vote(s)</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div class="bg-teal-600 h-2.5 rounded-full" style="width: ${percentage.toFixed(0)}%"></div>
+              </div>
+            </div>
+          `;
+        });
+        
+        resultsHtml += '</div>';
+        
+      } else {
+        // This is the original code for the "Participate" button
+        const escapedTitle = survey.title.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+        const optionsJson = JSON.stringify(survey.options)
+                              .replace(/'/g, "\\'")
+                              .replace(/"/g, "&quot;");
+        
+        buttonHtml = `<button 
+          onclick="window.openParticipateModal('${surveyId}', '${escapedTitle}', '${optionsJson}')" 
+          class="participate-btn text-teal-600 font-semibold hover:underline">
+          Participate →
+        </button>`;
+      }
+
+      // --- Updated card.innerHTML ---
+      // We now inject the ${resultsHtml} variable.
+      // It will be blank if you haven't voted, or show the bars if you have.
+      card.innerHTML = `
+        <h3 class="title">${survey.title}</h3>
+        <p class="text-gray-600 mt-2 flex-grow">${survey.description || '&nbsp;'}</p>
+        
+        ${resultsHtml} 
+        
+        <div class="mt-4 flex justify-between items-center text-sm text-gray-500">
+          <span>By user: ${survey.creatorId ? survey.creatorId.substring(0, 6) : 'Unknown'}...</span>
+          ${buttonHtml}
+        </div>
+      `;
+      container.appendChild(card);
+    }
+
+    // --- Expose functions to global window to be callable from HTML onclick ---
+    window.openParticipateModal = (surveyId, title, optionsString) => {
+      const options = JSON.parse(optionsString.replace(/\\'/g, "'")); // Un-escape
+
+      document.getElementById('participateTitle').textContent = title;
+      document.getElementById('currentSurveyId').value = surveyId;
+
+      const optionsContainer = document.getElementById('voteOptionsContainer');
+      optionsContainer.innerHTML = ''; // Clear old options
+
+      options.forEach(option => {
+        const label = document.createElement('label');
+        label.className = 'block p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer';
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'vote';
+        radio.value = option;
+        radio.className = 'accent-teal-600 mr-2';
+
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(option));
+        optionsContainer.appendChild(label);
+      });
+
+      window.openModal('participateModal');
+    };
+
+    window.submitVote = async () => {
+      if (!userId) return alert('You must be signed in to vote.');
+
+      const surveyId = document.getElementById('currentSurveyId').value;
+      const selectedOption = document.querySelector('input[name="vote"]:checked');
+
+      if (!selectedOption) {
+        alert('Please select an option to vote.');
+        return;
+      }
+
+      const voteValue = selectedOption.value;
+
+      try {
+        const surveyRef = doc(db, `/artifacts/${appId}/public/data/surveys`, surveyId);
+        // Use field dot notation to update the array for the specific option
+        await updateDoc(surveyRef, {
+          [`votes.${voteValue}`]: arrayUnion(userId)
+        });
+
+        closeModal('participateModal');
+        // No need to manually update the UI - onSnapshot will see the change
+        // and re-render the card automatically.
+
+      } catch (e) {
+        console.error("Error submitting vote: ", e);
+        alert("There was an error submitting your vote.");
+      }
+    };
+
+    window.createSurvey = async () => {
+      if (!userId) return alert('You must be signed in to create a survey.');
+
+      const title = document.getElementById('surveyTitle').value;
+      const description = document.getElementById('surveyDescription').value;
+      const optionsInputs = document.querySelectorAll('#surveyOptionsContainer .survey-option');
+
+      const options = [];
+      optionsInputs.forEach(input => {
+        if (input.value) options.push(input.value);
+      });
+
+      if (!title || options.length < 2) {
+        alert('Please fill in a title and at least two options.');
+        return;
+      }
+
+      // Create an empty 'votes' map. e.g., {"Option A": [], "Option B": []}
+      const votes = {};
+      options.forEach(opt => {
+        votes[opt] = [];
+      });
+
+      const newSurvey = {
+        title,
+        description,
+        options,
+        votes,
+        creatorId: userId
+      };
+
+      try {
+        const surveysRef = collection(db, `/artifacts/${appId}/public/data/surveys`);
+        await addDoc(surveysRef, newSurvey);
+
+        // Close modal and reset form
+        closeModal('createSurveyModal');
+        document.getElementById('createSurveyForm').reset();
+        // Reset dynamic options
+        const optionsContainer = document.getElementById('surveyOptionsContainer');
+        optionsContainer.innerHTML = `
+          <input type="text" placeholder="Option 1" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 survey-option" required>
+          <input type="text" placeholder="Option 2" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 survey-option" required>
+        `;
+
+      } catch (e) {
+        console.error("Error creating survey: ", e);
+        alert("There was an error creating the survey.");
+      }
+    };
+
+    window.addSurveyOption = () => {
+      const container = document.getElementById('surveyOptionsContainer');
+      const optionCount = container.getElementsByTagName('input').length + 1;
+      const newOption = document.createElement('input');
+      newOption.type = 'text';
+      newOption.placeholder = `Option ${optionCount}`;
+      newOption.className = 'w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 survey-option';
+      newOption.required = true;
+      container.appendChild(newOption);
+    };
+
+    // --- General Modal Functions ---
+    window.openModal = (modalId) => {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add('active');
+      }
+    };
+
+    window.closeModal = (modalId) => {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.remove('active');
+      }
+    };
+
+    // Close modal if overlay is clicked
+    document.querySelectorAll('.modal-overlay').forEach(modal => {
+      modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+          window.closeModal(modal.id);
+        }
+      });
+    });
+
+    // --- Mobile Menu Toggle ---
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+
+  </script>
+</body>
+
+</html>
